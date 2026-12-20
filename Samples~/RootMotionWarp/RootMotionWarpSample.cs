@@ -46,6 +46,7 @@ namespace Hobbitowo.Animation.Samples
         private PlayableGraph _graph;
         private AnimationMixerPlayable _mixer;
         private Move _current;
+        private Transform _pendingTarget;
         private bool _warping;
         private float _elapsed, _actionWeight, _actionGoal;
         private Vector3 _home;
@@ -86,12 +87,22 @@ namespace Hobbitowo.Animation.Samples
             if (_graph.IsValid()) _graph.Destroy();
         }
 
-        /// <summary>Plays <paramref name="move"/> toward <paramref name="target"/>; false while another move runs.</summary>
+        /// <summary>
+        /// Plays <paramref name="move"/> toward <paramref name="target"/>; false while another move runs. It starts in the next
+        /// <c>Update</c>: called from a coroutine or the GUI (after this frame's Update), the clip would otherwise play its first
+        /// frame at weight 0, and its motion that frame would be lost to the warp.
+        /// </summary>
         public bool Play(Move move, Transform target)
         {
             if (Busy || move?.clip == null || !target) return false;
+            _current = move;
+            _pendingTarget = target;
+            Target = target.position;
+            return true;
+        }
 
-            Vector3 to = target.position;
+        private void Begin(Move move, Vector3 to)
+        {
             Vector3 flat = Vector3.ProjectOnPlane(to - transform.position, Vector3.up);
             Quaternion facing = flat.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(flat) : transform.rotation;
 
@@ -109,12 +120,8 @@ namespace Hobbitowo.Animation.Samples
             var action = AnimationClipPlayable.Create(_graph, move.clip);
             _graph.Connect(action, 0, _mixer, 1);
             _actionGoal = 1f;
-
-            _current = move;
             _elapsed = 0f;
-            Target = to;
             _status = $"{move.label}{(_warping ? " (warped)" : " (plain root motion)")}";
-            return true;
         }
 
         /// <summary>Where the last move was sent.</summary>
@@ -129,6 +136,11 @@ namespace Hobbitowo.Animation.Samples
 
         private void Update()
         {
+            if (_pendingTarget)
+            {
+                Begin(_current, Target);
+                _pendingTarget = null;
+            }
             _actionWeight = Mathf.MoveTowards(_actionWeight, _actionGoal, Time.deltaTime / crossFade);
             _mixer.SetInputWeight(0, 1f - _actionWeight);
             _mixer.SetInputWeight(1, _actionWeight);
@@ -136,7 +148,7 @@ namespace Hobbitowo.Animation.Samples
 
         private void OnAnimatorMove()
         {
-            if (_current == null) return; // idle: stays put
+            if (_current == null || _pendingTarget) return; // idle (or starting next frame): stays put
 
             bool finished;
             if (_warping)

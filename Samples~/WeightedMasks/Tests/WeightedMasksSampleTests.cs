@@ -21,7 +21,7 @@ namespace Hobbitowo.Animation.Samples.Tests
             yield return LoadScene(SceneGuid);
             try
             {
-                var rigs = Scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<WeightedMaskComparison>())
+                var rigs = LoadedScene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<WeightedMaskComparison>())
                     .ToDictionary(r => r.CurrentMode);
                 Assert.That(rigs.Keys, Is.EquivalentTo(new[]
                     { WeightedMaskComparison.Mode.UnityAvatarMask, WeightedMaskComparison.Mode.Binary, WeightedMaskComparison.Mode.Weighted }));

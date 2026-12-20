@@ -21,7 +21,7 @@ namespace Hobbitowo.Animation.Samples.Tests
             yield return LoadScene(SceneGuid);
             try
             {
-                var sample = Scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<RootMotionWarpSample>()).Single();
+                var sample = LoadedScene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<RootMotionWarpSample>()).Single();
                 foreach (var move in new[] { sample.Roll, sample.Dash, sample.Climb })
                 {
                     Vector3 baked = RootMotionClip.Displacement(move.clip, 1f);

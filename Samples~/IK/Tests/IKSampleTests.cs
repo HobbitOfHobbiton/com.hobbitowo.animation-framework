@@ -21,7 +21,7 @@ namespace Hobbitowo.Animation.Samples.Tests
             yield return LoadScene(SceneGuid);
             try
             {
-                var samples = Scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<IKSample>()).ToArray();
+                var samples = LoadedScene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<IKSample>()).ToArray();
                 IKSample reacher = samples.Single(s => s.Arm), stander = samples.Single(s => s.Feet);
                 Assert.IsNotNull(reacher.Look);
                 Assert.IsNotNull(reacher.Body);

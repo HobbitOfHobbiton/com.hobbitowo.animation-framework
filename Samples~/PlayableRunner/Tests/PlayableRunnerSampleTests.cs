@@ -62,9 +62,9 @@ namespace Hobbitowo.Animation.Samples.Tests
             yield return LoadScene(SceneGuid);
             try
             {
-                var samples = Scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<PlayableRunnerSample>()).ToArray();
+                var samples = LoadedScene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<PlayableRunnerSample>()).ToArray();
                 Assert.AreEqual(1, samples.Length);
-                Assert.IsTrue(Scene.GetRootGameObjects().Any(go => go.GetComponentInChildren<Camera>()), "no camera");
+                Assert.IsTrue(LoadedScene.GetRootGameObjects().Any(go => go.GetComponentInChildren<Camera>()), "no camera");
                 yield return Frames(10);
             }
             finally

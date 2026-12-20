@@ -25,20 +25,20 @@ namespace Hobbitowo.Animation.Samples.Tests
             return path;
         }
 
-        /// <summary>Loads the scene additively in Play mode; <see cref="Scene"/> is it afterwards.</summary>
+        /// <summary>Loads the scene additively in Play mode; <see cref="LoadedScene"/> is it afterwards.</summary>
         public static IEnumerator LoadScene(string guid)
         {
             string path = PathOf(guid);
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, new LoadSceneParameters(LoadSceneMode.Additive));
-            Scene = SceneManager.GetSceneByPath(path);
-            Assert.IsTrue(Scene.isLoaded, path);
+            LoadedScene = SceneManager.GetSceneByPath(path);
+            Assert.IsTrue(LoadedScene.isLoaded, path);
         }
 
-        public static Scene Scene { get; private set; }
+        public static Scene LoadedScene { get; private set; }
 
         public static void UnloadScene()
         {
-            if (Scene.IsValid() && Scene.isLoaded) SceneManager.UnloadSceneAsync(Scene);
+            if (LoadedScene.IsValid() && LoadedScene.isLoaded) SceneManager.UnloadSceneAsync(LoadedScene);
         }
 
         public static IEnumerator Frames(int count)
