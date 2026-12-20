@@ -1,0 +1,16 @@
+{
+    "name": "Hobbitowo.Animation.Samples.RootMotionWarp",
+    "rootNamespace": "Hobbitowo.Animation.Samples",
+    "references": [
+        "Hobbitowo.Animation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

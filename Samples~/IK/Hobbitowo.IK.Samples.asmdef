@@ -1,0 +1,16 @@
+{
+    "name": "Hobbitowo.IK.Samples",
+    "rootNamespace": "Hobbitowo.IK.Samples",
+    "references": [
+        "Hobbitowo.IK"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

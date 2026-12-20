@@ -1,0 +1,16 @@
+{
+    "name": "Hobbitowo.WeightedMasks.Samples",
+    "rootNamespace": "Hobbitowo.WeightedMasks.Samples",
+    "references": [
+        "Hobbitowo.WeightedMasks"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

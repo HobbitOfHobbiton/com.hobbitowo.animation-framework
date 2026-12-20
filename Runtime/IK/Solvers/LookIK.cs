@@ -159,18 +159,15 @@ namespace Hobbitowo.IK
             }
         }
 
-#if UNITY_EDITOR
-        [ContextMenu("Setup From Humanoid")]
-        private void SetupFromHumanoid()
+        /// <summary>
+        /// Spine to head of a humanoid, the head's axes and the eyes, taken from the character's current pose: call it while the
+        /// character stands in its bind pose (in the editor, or in Awake before animation has run). False (and nothing changed)
+        /// when the Animator isn't humanoid.
+        /// </summary>
+        public bool SetupFromHumanoid(Animator animator)
         {
-            var animator = GetComponentInParent<Animator>(true);
-            if (!animator || !animator.isHuman)
-            {
-                Debug.LogWarning($"{name}: no humanoid Animator above this object.", this);
-                return;
-            }
+            if (!animator || !animator.isHuman) return false;
 
-            UnityEditor.Undo.RecordObject(this, "Look IK From Humanoid");
             _bones.Clear();
             AddBone(animator, HumanBodyBones.Spine, 0.1f, 10f);
             AddBone(animator, HumanBodyBones.Chest, 0.1f, 10f);
@@ -193,13 +190,27 @@ namespace Hobbitowo.IK
                 Transform eye = animator.GetBoneTransform(bone);
                 if (eye) _eyes.Add(new IKEye(eye, Quaternion.Inverse(eye.rotation) * root.forward));
             }
-            UnityEditor.EditorUtility.SetDirty(this);
+            return true;
         }
 
         private void AddBone(Animator animator, HumanBodyBones bone, float weight, float maxAngle)
         {
             Transform t = animator.GetBoneTransform(bone);
             if (t) _bones.Add(new IKBone(t, weight, maxAngle));
+        }
+
+#if UNITY_EDITOR
+        [ContextMenu("Setup From Humanoid")]
+        private void SetupFromHumanoidMenu()
+        {
+            var animator = GetComponentInParent<Animator>(true);
+            UnityEditor.Undo.RecordObject(this, "Look IK From Humanoid");
+            if (!SetupFromHumanoid(animator))
+            {
+                Debug.LogWarning($"{name}: no humanoid Animator above this object.", this);
+                return;
+            }
+            UnityEditor.EditorUtility.SetDirty(this);
         }
 #endif
     }

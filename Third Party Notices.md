@@ -1,6 +1,6 @@
 # Third Party Notices
 
-This package contains third-party code under its own licence.
+This package contains third-party code and assets under their own licences.
 
 ## Damped Springs (Ryan Juckett)
 
@@ -29,3 +29,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source
    distribution.
 ```
+
+## Universal Animation Library (Quaternius)
+
+Used in `Samples~/Shared/Quaternius_Mannequin.fbx`: the mannequin from Quaternius' Universal Animation Library with a selection of its animations, re-exported with fewer clips (`Samples~/Shared/Tools~/trim_quaternius.py`). Released under CC0 1.0 (public domain); see `Samples~/Shared/Quaternius_License.txt`. Source: https://quaternius.com

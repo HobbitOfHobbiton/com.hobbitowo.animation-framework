@@ -256,9 +256,28 @@ namespace Hobbitowo.IK
             }
         }
 
+        /// <summary>
+        /// The character's root, its hips as the pelvis, and the two legs: <paramref name="leftLeg"/> and <paramref name="rightLeg"/>
+        /// get their bones from the humanoid. The legs are solved by this solver only, so leave them out of the rig. False (and
+        /// nothing changed) when the Animator isn't humanoid.
+        /// </summary>
+        public bool SetupFromHumanoid(Animator animator, TwoBoneIK leftLeg, TwoBoneIK rightLeg)
+        {
+            if (!animator || !animator.isHuman || !leftLeg || !rightLeg) return false;
+
+            leftLeg.SetBones(animator, HumanLimb.LeftLeg);
+            rightLeg.SetBones(animator, HumanLimb.RightLeg);
+            _root = animator.transform;
+            _pelvis = animator.GetBoneTransform(HumanBodyBones.Hips);
+            _feet.Clear();
+            _feet.Add(new Foot(leftLeg));
+            _feet.Add(new Foot(rightLeg));
+            return true;
+        }
+
 #if UNITY_EDITOR
         [ContextMenu("Setup From Humanoid")]
-        private void SetupFromHumanoid()
+        private void SetupFromHumanoidMenu()
         {
             var animator = GetComponentInParent<Animator>(true);
             if (!animator || !animator.isHuman)
@@ -268,22 +287,16 @@ namespace Hobbitowo.IK
             }
 
             UnityEditor.Undo.RecordObject(this, "Foot Placement From Humanoid");
-            _root = animator.transform;
-            _pelvis = animator.GetBoneTransform(HumanBodyBones.Hips);
-            _feet.Clear();
-            _feet.Add(new Foot(CreateLeg(animator, HumanLimb.LeftLeg, "Left Leg IK")));
-            _feet.Add(new Foot(CreateLeg(animator, HumanLimb.RightLeg, "Right Leg IK")));
+            SetupFromHumanoid(animator, CreateLeg("Left Leg IK"), CreateLeg("Right Leg IK"));
             UnityEditor.EditorUtility.SetDirty(this);
         }
 
-        private TwoBoneIK CreateLeg(Animator animator, HumanLimb limb, string objectName)
+        private TwoBoneIK CreateLeg(string objectName)
         {
             var go = new GameObject(objectName);
             UnityEditor.Undo.RegisterCreatedObjectUndo(go, "Foot Placement From Humanoid");
             go.transform.SetParent(transform, false);
-            var leg = UnityEditor.Undo.AddComponent<TwoBoneIK>(go);
-            leg.SetBones(animator, limb);
-            return leg;
+            return UnityEditor.Undo.AddComponent<TwoBoneIK>(go);
         }
 #endif
     }

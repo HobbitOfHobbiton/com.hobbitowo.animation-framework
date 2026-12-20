@@ -16,5 +16,32 @@
         "com.unity.burst": "2.0.0",
         "com.unity.mathematics": "1.4.0",
         "com.unity.modules.animation": "1.0.0"
-    }
+    },
+    "samples": [
+        {
+            "displayName": "Shared Content",
+            "description": "The CC0 Quaternius mannequin (a humanoid with the clips the samples play), materials and masks. Every other sample needs it: import it first.",
+            "path": "Samples~/Shared"
+        },
+        {
+            "displayName": "Playable Runner",
+            "description": "A character on the PlayableRunner: locomotion controller underneath, awaited one-shots, a held pose layer and a controller override, driven by on-screen buttons. Made for URP (its materials use URP Lit).",
+            "path": "Samples~/PlayableRunner"
+        },
+        {
+            "displayName": "Weighted Masks",
+            "description": "Unity's AvatarMask next to the weighted mixer's upper-body preset and a weighted ramp, side by side on three jogging characters; edit the mask in Play mode. Made for URP (its materials use URP Lit).",
+            "path": "Samples~/WeightedMasks"
+        },
+        {
+            "displayName": "IK",
+            "description": "An IK rig set up from a humanoid at runtime: a look and a reaching arm that pulls the body after a moving target, and feet planted on a step. Made for URP (its materials use URP Lit).",
+            "path": "Samples~/IK"
+        },
+        {
+            "displayName": "Root Motion Warp",
+            "description": "Roll, dash and climb clips warped onto chosen targets with RootMotionWarp, with a toggle to compare plain root motion. Made for URP (its materials use URP Lit).",
+            "path": "Samples~/RootMotionWarp"
+        }
+    ]
 }

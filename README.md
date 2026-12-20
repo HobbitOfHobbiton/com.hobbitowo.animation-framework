@@ -69,6 +69,17 @@ Rules worth knowing:
 
 Solvers never run on their own: add them to an `IKRig`, which solves them in its authored order after animation (`LateUpdate`) or when you call it (`Manual`). Solvers that move bones rely on animation resetting them every frame. The math (`IKMath`) is plain `float3`/`quaternion` and has no Unity component dependency.
 
+## Samples
+
+Import them from the package's **Samples** tab in the Package Manager. **Import Shared Content first**: every other sample uses its mannequin and materials. The samples are made for URP; on another render pipeline, assign your own materials.
+
+- **Playable Runner**: one character on the runner, driven by on-screen buttons: speed for the locomotion controller, awaited one-shots and a combo, a held pose layer, a crouch controller override.
+- **Weighted Masks**: three jogging characters with an upper-body overlay, mixed by Unity's `AvatarMask`, by the weighted mixer's Upper Body preset (which matches it) and by a weighted ramp. Edit the mask asset in Play mode.
+- **IK**: an `IKRig` built at runtime from a humanoid Animator: a look and a reaching arm that leans the body after a moving target, and foot placement on a step.
+- **Root Motion Warp**: roll, dash and climb clips landing on chosen targets via `RootMotionWarp`, with a toggle to compare plain root motion.
+
+The mannequin and its animations are [Quaternius](https://quaternius.com)' Universal Animation Library (CC0), trimmed to the clips the samples use.
+
 ## Tests
 
 The tests run in Play Mode. To see them in the Test Runner, add the package to `testables` in your project's `Packages/manifest.json`:

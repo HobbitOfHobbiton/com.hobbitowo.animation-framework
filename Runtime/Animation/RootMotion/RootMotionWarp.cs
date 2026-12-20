@@ -8,14 +8,18 @@ namespace Hobbitowo.Animation.RootMotion
     /// what is still missing — (target − position) − (clip motion still to come) — growing along a smoothstep over the
     /// warp window, so the clip's own motion plays and the correction lands it on the target by the window's end. A sine
     /// arc over the window can lift the body (over an obstacle). Rotation turns to <see cref="Heading"/> before the window:
-    /// the facing, plus the clip's own yaw so far when the span follows the clip's turn. Translation needs nothing extra
-    /// for a turning clip: the animator gives each frame's motion in the turned body's frame, so it is already the clip's
-    /// motion in the facing's frame.
+    /// the facing, plus the clip's own yaw so far when the span follows the clip's turn. The animator gives each frame's
+    /// motion in the body's frame as it was that frame, so the clip's progress is read back in that frame less the clip's own
+    /// turn so far: while the body still turns toward the facing, motion along its old forward isn't taken for sideways
+    /// progress, and a turning clip's motion lands in the frame its displacement was measured in.
     /// Without clip motion (<see cref="RootMotionWarpSpan.UseClip"/> off) it is a timed smoothstep move.
     /// Plain class: one per character, reused for every warp.
     /// </summary>
     public sealed class RootMotionWarp
     {
+        // Below it a frame's root motion is mostly the other clips': counting it up by 1/weight would amplify their noise.
+        private const float MinClipWeight = 0.05f;
+
         private RootMotionWarpSpan _span;
         private Vector3 _target, _base, _clipDone;
         private Quaternion _facing;
@@ -64,8 +68,20 @@ namespace Hobbitowo.Animation.RootMotion
         /// <param name="rootRotation">This frame's root rotation (the animator's delta rotation); only its yaw is used,
         /// and only when the span follows the clip's turn.</param>
         public bool Step(float deltaTime, Vector3 rootDelta, Quaternion rootRotation, Quaternion currentRotation,
+            out Vector3 position, out Quaternion rotation) =>
+            Step(deltaTime, rootDelta, rootRotation, 1f, currentRotation, out position, out rotation);
+
+        /// <inheritdoc cref="Step(float, Vector3, Quaternion, Quaternion, out Vector3, out Quaternion)"/>
+        /// <param name="clipWeight">The warped clip's share of this frame's root motion while it crossfades in (or out), 0..1.
+        /// The body still moves by <paramref name="rootDelta"/>, but the clip's progress counts it as delta / weight: the
+        /// motion the fade held back never comes later, so the correction makes it up within the window. Only when what it
+        /// fades from barely moves (an idle): a run's motion would be counted as the clip's. 1 = take the delta as it is.</param>
+        public bool Step(float deltaTime, Vector3 rootDelta, Quaternion rootRotation, float clipWeight, Quaternion currentRotation,
             out Vector3 position, out Quaternion rotation)
         {
+            var progressScale = 1f / Mathf.Clamp(clipWeight, MinClipWeight, 1f);
+            // The clip's start frame as this frame's motion was made in: the body's yaw less the clip's own turn so far.
+            var clipFrame = Quaternion.Euler(0f, Yaw(currentRotation) - _clipYaw, 0f);
             var t0 = NormalizedTime;
             _elapsed += deltaTime;
             var rawT1 = NormalizedTime;
@@ -73,14 +89,13 @@ namespace Hobbitowo.Animation.RootMotion
             // The frame that crosses End only moves by the part of it before End: the clip's motion ends there.
             var crossing = rawT1 > _span.End && rawT1 > t0 ? Mathf.Clamp01((_span.End - t0) / (rawT1 - t0)) : 1f;
             rootDelta *= crossing;
-            if (_span.UseClip && _span.FollowClipTurn) _clipYaw += Yaw(rootRotation) * crossing;
+            if (_span.UseClip && _span.FollowClipTurn) _clipYaw += Yaw(rootRotation) * crossing * progressScale;
 
             var clipRemaining = Vector3.zero;
             if (_span.UseClip)
             {
-                var local = Quaternion.Inverse(_facing) * rootDelta;
-                _clipDone += local;
-                _base += _facing * local;
+                _clipDone += Quaternion.Inverse(clipFrame) * rootDelta * progressScale;
+                _base += rootDelta;
                 clipRemaining = _span.ClipMotion - _clipDone;
             }
 
