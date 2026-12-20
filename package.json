@@ -1,0 +1,20 @@
+{
+    "name": "com.hobbitowo.animation-framework",
+    "displayName": "Animation Framework",
+    "description": "Playables-based character animation: a deterministic one-shot sequencer over Animator controllers, authored animation wrappers, weighted (per-muscle) avatar masks and a standalone IK rig.",
+    "version": "0.1.0",
+    "unity": "6000.0",
+    "author": {
+        "name": "HobbitOfHobbiton",
+        "url":  "https://portfolio.hobbitowo.workers.dev/"
+    },
+    "license": "Apache-2.0",
+    "keywords": ["animation", "playables", "ik", "avatar mask"],
+    "dependencies": {
+        "com.hobbitowo.inspector": "0.1.0",
+        "com.cysharp.unitask": "2.5.11",
+        "com.unity.burst": "2.0.0",
+        "com.unity.mathematics": "1.4.0",
+        "com.unity.modules.animation": "1.0.0"
+    }
+}
